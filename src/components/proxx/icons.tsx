@@ -89,3 +89,14 @@ export function IconUpdate({ size = 20, ...props }: IconProps) {
     </svg>
   );
 }
+
+/** Device login: a phone with a check mark. */
+export function IconDevice({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...base(size)} {...props}>
+      <rect x="6" y="2" width="12" height="20" rx="2" />
+      <path d="m9.5 12 2 2 3.5-4" />
+      <path d="M11 18h2" />
+    </svg>
+  );
+}

@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores';
 // proxx fork pages
 import { SpendPage } from '@/features/spend/SpendPage';
 import { ModelGroupsPage } from '@/features/modelGroups/ModelGroupsPage';
+import { DeviceAuthPage } from '@/features/deviceAuth/DeviceAuthPage'; // proxx
 import { PricingPage } from '@/features/pricing/PricingPage';
 import { RequestsPage } from '@/features/requests/RequestsPage';
 import { UpdatesPage } from '@/features/update/UpdatesPage';
@@ -38,6 +39,7 @@ const createMainRoutes = (supportsPlugin: boolean) => [
   { path: '/quota', element: <QuotaPage /> },
   { path: '/spend', element: <SpendPage /> },
   { path: '/model-groups', element: <ModelGroupsPage /> },
+  { path: '/device-login', element: <DeviceAuthPage /> }, // proxx
   { path: '/pricing', element: <PricingPage /> },
   ...(supportsPlugin
     ? [
