@@ -7,7 +7,7 @@ proxx (a fork of CLIProxyAPI; backend source lives at `../proxx`).
 The fork has two parts:
 
 1. A **reskin**: a Linear-style theme, dark by default, plus proxx branding.
-2. **New pages** for fork-only backend features: Spend & usage, Model groups, Pricing, Requests and Updates.
+2. **New pages** for fork-only backend features: Spend & usage, Model groups, Pricing, Requests, Updates and Device login.
 
 Both parts are designed so that `git merge upstream/main` keeps working with few or no conflicts.
 
@@ -57,6 +57,7 @@ All new code is in new files:
 - `src/features/pricing/`
 - `src/features/requests/`
 - `src/features/update/`
+- `src/features/deviceAuth/`
 - `src/components/proxx/` (shared page primitives, formatters and icons)
 - `src/services/api/proxx*.ts` (API modules and normalization)
 - `src/types/proxx.ts`
@@ -64,7 +65,7 @@ All new code is in new files:
 Routes are added in `src/router/MainRoutes.tsx`. The dashboard renders `<SpendStrip />` with one
 line in `src/features/dashboard/DashboardPage.tsx`. The Logs page error-log tab has a one-line link
 to `/requests` (`src/features/logs/LogsPage.tsx`). `MainLayout.tsx` renders `<UpdatePill />` in the header
-actions and an Updates entry in the Control group (both one-line `// proxx` hooks).
+actions and Device login + Updates entries in the Control group (`// proxx` hooks).
 
 Each page calls `/v8/management/proxx/*` through the shared `apiClient`. A 404 (or 501) means the
 backend is not a proxx build. In that case the page shows a "Requires the proxx backend" state,
@@ -201,6 +202,28 @@ What the panel shows:
 - Settings: auto-check toggle, interval (whole hours 1–720), auto-apply toggle, maintenance window (two time
   inputs or "Any time"; overnight windows such as 22:00–04:00 are valid, equal start/end is rejected).
 
+### Device login (`/#/device-login`)
+
+Temporary client keys for other machines (backend ADR 0009). The other machine runs
+`eval "$(curl -fsSL <host>/proxx/login | sh)"` (or opens `/proxx/login` in a browser), gets a code, and
+receives a key once it is approved here or on the backend's own `/proxx/approve` page.
+
+- `GET /proxx/device` → `{enabled, default_ttl_hours, max_ttl_hours, requests:[{user_code, name, client_ip,
+  user_agent, created_at, expires_at}], tokens:[{id, name, usage_key, models, client_ip, user_agent,
+  created_at, expires_at, last_used_at}], available_models}`. Polled every 5 s while the page is open
+  (paused while a dialog is open), because codes expire after 10 minutes.
+- `POST /proxx/device/approve` `{user_code, ttl_hours, models?}`, `POST /proxx/device/deny` `{user_code}`.
+- `PATCH /proxx/device/tokens/:id` `{models}` (empty list = all models), `DELETE /proxx/device/tokens/:id`.
+- The feature switch is `PUT /config/proxx/device-auth/enabled` with a raw JSON boolean.
+
+What the page shows:
+
+- Setup: the enable toggle and the login command for this connection (copy button).
+- Pending requests: code, name, IP, age and client, with Approve (dialog: lifetime, then "All models" or an
+  allow-list picked from `available_models` or typed; `prefix*` and group names work) and Deny.
+- Active keys: name, time left, last use, the masked key as shown in Spend & usage, the allowed models, an
+  edit-models dialog and Revoke.
+
 ## Tests
 
 - `tests/proxxApi.test.ts` covers normalization and serialization in the API modules, date ranges,
@@ -208,6 +231,8 @@ What the panel shows:
 - `tests/proxxPages.test.ts` covers the page logic helpers and the money formatters.
 - `tests/proxxRequests.test.ts` covers the SSE parser, transcript reconstruction for all four formats,
   request API normalization, live filtering and merging, and the cURL builder.
+- `tests/proxxDevice.test.ts` covers device status normalization, lifetime options, model entry parsing
+  and matching, the login command and the time labels.
 - `tests/proxxUpdate.test.ts` covers update status normalization, rendering in every state, the reconnect
   state machine (success, rollback, timeout, stale version, cancel, auto-apply), the store flow
   apply → waiting_idle → failed fetches → success with a mocked API and clock, 409/404 handling, the

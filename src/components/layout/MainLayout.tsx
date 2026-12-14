@@ -49,7 +49,14 @@ import {
 } from '@/features/plugins/pluginResources';
 import { APIKEY_FUN_DISPLAY_NAME, hasApiKeyFunConfig } from '@/features/providers/sponsor';
 import { triggerHeaderRefresh } from '@/hooks/useHeaderRefresh';
-import { IconLayers, IconRequests, IconSpend, IconTag, IconUpdate } from '@/components/proxx/icons';
+import {
+  IconDevice,
+  IconLayers,
+  IconRequests,
+  IconSpend,
+  IconTag,
+  IconUpdate,
+} from '@/components/proxx/icons';
 import { UpdatePill } from '@/features/update/components/UpdatePill'; // proxx
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
 import { isSupportedLanguage } from '@/utils/language';
@@ -719,6 +726,12 @@ export function MainLayout() {
           icon: sidebarIcons.system,
         },
         // proxx
+        {
+          path: '/device-login',
+          labelKey: 'proxx.nav.device_login',
+          metaKey: 'proxx.nav_meta.device_login',
+          icon: <IconDevice size={18} />,
+        },
         {
           path: '/updates',
           labelKey: 'proxx.nav.updates',

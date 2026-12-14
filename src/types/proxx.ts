@@ -275,3 +275,36 @@ export interface UpdateStatus {
   config: UpdateConfig;
   lastResult: UpdateResult | null;
 }
+
+/** A pending device-login request (`GET /proxx/device` → requests[]). */
+export interface DeviceRequest {
+  userCode: string;
+  name: string;
+  clientIp: string;
+  userAgent: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/** An issued temporary client key; the raw key is never returned. */
+export interface DeviceToken {
+  id: string;
+  name: string;
+  usageKey: string;
+  /** Allowed models; empty means all models. */
+  models: string[];
+  clientIp: string;
+  userAgent: string;
+  createdAt: string;
+  expiresAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface DeviceAuthStatus {
+  enabled: boolean;
+  defaultTtlHours: number;
+  maxTtlHours: number;
+  requests: DeviceRequest[];
+  tokens: DeviceToken[];
+  availableModels: string[];
+}
