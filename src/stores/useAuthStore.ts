@@ -15,9 +15,16 @@ import { useConfigStore } from './useConfigStore';
 import { useModelsStore } from './useModelsStore';
 import { useQuotaStore } from './useQuotaStore';
 import { detectApiBaseFromLocation, normalizeApiBase } from '@/utils/connection';
+import {
+  SSO_HINT_KEY,
+  cloudflareAccessLogoutUrl,
+  probeCloudflareAccess,
+} from '@/services/api/proxxSession';
 
 interface AuthStoreState extends AuthState {
   connectionStatus: ConnectionStatus;
+  /** Email of a Cloudflare Access login that stands in for the management key (proxx). */
+  ssoEmail: string | null;
 
   // 操作
   login: (credentials: LoginCredentials) => Promise<void>;
@@ -26,6 +33,8 @@ interface AuthStoreState extends AuthState {
   restoreSession: () => Promise<boolean>;
   /** 同步判断 restoreSession 是否会尝试自动登录（不产生副作用），用于决定首屏显示启动画面还是表单 */
   hasRestorableSession: () => boolean;
+  /** proxx: sign in with a Cloudflare Access login when the backend reports one. */
+  loginWithCloudflareAccess: (apiBase: string) => Promise<boolean>;
   updateServerVersion: (version: string | null, buildDate?: string | null) => void;
   updateServerPluginSupport: (supportsPlugin: boolean) => void;
 }
@@ -54,6 +63,7 @@ export const useAuthStore = create<AuthStoreState>()(
       serverBuildDate: null,
       supportsPlugin: false,
       connectionStatus: 'disconnected',
+      ssoEmail: null,
 
       // 恢复会话并自动登录
       restoreSession: () => {
@@ -88,18 +98,37 @@ export const useAuthStore = create<AuthStoreState>()(
               return true;
             } catch (error) {
               console.warn('Auto login failed:', error);
-              return false;
             }
           }
 
-          return false;
+          // proxx: behind Cloudflare Access the backend accepts the Access login instead of a key.
+          return get().loginWithCloudflareAccess(resolvedBase);
         })();
 
         return restoreSessionPromise;
       },
 
+      loginWithCloudflareAccess: async (apiBase) => {
+        const email = await probeCloudflareAccess(apiBase);
+        if (!email) {
+          localStorage.removeItem(SSO_HINT_KEY);
+          return false;
+        }
+        try {
+          await get().login({ apiBase, managementKey: '', rememberPassword: false });
+          set({ ssoEmail: email });
+          localStorage.setItem(SSO_HINT_KEY, '1');
+          return true;
+        } catch (error) {
+          console.warn('Cloudflare Access login failed:', error);
+          localStorage.removeItem(SSO_HINT_KEY);
+          return false;
+        }
+      },
+
       hasRestorableSession: () => {
         if (typeof localStorage === 'undefined') return false;
+        if (localStorage.getItem(SSO_HINT_KEY) === '1') return true;
         const wasLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
         const { apiBase, managementKey } = get();
         // 与 restoreSession 相同：地址总能回退到当前访问地址，因此只需地址非空的占位判断
@@ -169,6 +198,8 @@ export const useAuthStore = create<AuthStoreState>()(
       // 登出
       logout: () => {
         restoreSessionPromise = null;
+        const { ssoEmail, apiBase: currentBase } = get();
+        localStorage.removeItem(SSO_HINT_KEY);
         apiClient.setConfig({ apiBase: '', managementKey: '' });
         useConfigStore.getState().clearCache();
         useModelsStore.getState().clearCache();
@@ -182,15 +213,19 @@ export const useAuthStore = create<AuthStoreState>()(
           serverBuildDate: null,
           supportsPlugin: false,
           connectionStatus: 'disconnected',
+          ssoEmail: null,
         });
         localStorage.removeItem('isLoggedIn');
+        // Without ending the Access session, the next load would sign straight back in.
+        const accessLogout = ssoEmail ? cloudflareAccessLogoutUrl(currentBase) : null;
+        if (accessLogout) window.location.assign(accessLogout);
       },
 
       // 检查认证状态
       checkAuth: async () => {
-        const { managementKey, apiBase } = get();
+        const { managementKey, apiBase, ssoEmail } = get();
 
-        if (!managementKey || !apiBase) {
+        if ((!managementKey && !ssoEmail) || !apiBase) {
           return false;
         }
 
