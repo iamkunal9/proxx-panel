@@ -2447,13 +2447,74 @@
     "expired": "바인딩 세션이 만료되었습니다. 다시 시작하세요."
   },
   "proxx": {
+    "passthrough": {
+      "title": "결정 및 임베딩 모델",
+      "description": "Upstream keys for the decision-model and embeddings passthrough routes. Keys are shown masked; new keys are sent once and never returned.",
+      "feature": "결정 및 임베딩 모델",
+      "help_title": "Client endpoints",
+      "help_systemone": "TypeSafe Jev decisions (TypeSafe SDK: base URL = this server)",
+      "help_decisions": "OpenAI Decisions API (OpenAI SDK: base URL = this server /v1)",
+      "help_embeddings": "OpenAI-format embeddings, routed by the model alias below",
+      "help_no_fallback": "All three use the normal client API keys and do not appear in /v1/models. Embeddings never fall back to a different model: vectors from different models are incompatible. A request only fails over between providers that list the same alias.",
+      "decisions_title": "Decision models",
+      "decisions_meta": "TypeSafe Jev and OpenAI Decisions",
+      "save_decisions": "Save decision keys",
+      "vendor": {
+        "typesafe": "TypeSafe Jev",
+        "openai": "OpenAI Decisions"
+      },
+      "base_url": "Base URL",
+      "base_url_default_hint": "Leave empty to use the vendor default shown as placeholder.",
+      "proxy_url": "Proxy URL",
+      "proxy_url_hint": "Optional. Leave empty to use the global proxy-url.",
+      "keys_for": "{{name}} API keys",
+      "no_keys": "No keys yet.",
+      "key_new": "new",
+      "key_placeholder": "Paste a new API key",
+      "add_key": "Add key",
+      "add_key_label": "New key for {{list}}",
+      "remove_key": "Remove key {{key}}",
+      "key_invalid": "This key is already listed or looks masked.",
+      "embeddings_title": "Embedding providers",
+      "embeddings_meta_one": "{{count}} provider",
+      "embeddings_meta_other": "{{count}} providers",
+      "add_provider": "Add provider",
+      "save_embeddings": "Save providers",
+      "routes": "Saved routing (alias → providers in failover order)",
+      "embeddings_empty": "No embedding providers. Add an OpenAI-compatible provider such as DeepInfra or OpenAI.",
+      "new_provider": "New provider",
+      "key_count_one": "{{count}} key",
+      "key_count_other": "{{count}} keys",
+      "remove_provider": "Remove provider {{name}}",
+      "provider_name": "Name",
+      "provider_name_hint": "Shown as the provider in usage, spend and pricing.",
+      "embeddings_base_url_hint": "OpenAI-compatible root; requests go to <base URL>/embeddings.",
+      "models": "Models (upstream name, client alias)",
+      "model_name_label": "Upstream model name, row {{index}}",
+      "model_alias_label": "Client alias, row {{index}}",
+      "remove_model": "Remove model {{name}}",
+      "models_hint": "Clients send the alias (empty = the upstream name). Give the same alias to the same model on several providers to fail over between them.",
+      "add_model": "Add model",
+      "saved": "Saved. The new settings apply immediately.",
+      "save_failed": "Save failed",
+      "errors": {
+        "base_url_invalid": "Base URL must be an http(s) URL.",
+        "proxy_url_invalid": "Proxy URL must be a URL such as socks5://host:port.",
+        "provider_name_required": "Provider {{index}} needs a name.",
+        "provider_name_duplicate": "Provider name \"{{name}}\" is used twice.",
+        "base_url_required": "Provider \"{{name}}\" needs a base URL.",
+        "model_name_required": "Every model of \"{{name}}\" needs an upstream name.",
+        "alias_duplicate": "Alias \"{{alias}}\" is listed twice in \"{{name}}\"."
+      }
+    },
     "nav": {
       "spend": "비용 및 사용량",
       "model_groups": "모델 그룹",
       "pricing": "가격",
       "requests": "요청",
       "updates": "Updates",
-      "device_login": "Device login"
+      "device_login": "Device login",
+      "passthrough_models": "결정 및 임베딩 모델"
     },
     "nav_meta": {
       "spend": "비용, 토큰, 요청",
@@ -2461,7 +2522,8 @@
       "pricing": "모델 가격 및 재정의",
       "requests": "요청 로그 기록",
       "updates": "Self-update the proxx binary",
-      "device_login": "Temporary keys for other machines"
+      "device_login": "Temporary keys for other machines",
+      "passthrough_models": "결정 키와 임베딩 제공자"
     },
     "common": {
       "refresh": "Refresh",

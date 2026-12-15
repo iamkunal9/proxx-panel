@@ -100,3 +100,16 @@ export function IconDevice({ size = 20, ...props }: IconProps) {
     </svg>
   );
 }
+
+/** Decision & embedding models: points in a vector space. */
+export function IconVector({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...base(size)} {...props}>
+      <path d="M4 20 20 4" />
+      <path d="M14 4h6v6" />
+      <circle cx="7" cy="9" r="1.5" />
+      <circle cx="15" cy="16" r="1.5" />
+      <circle cx="10" cy="15" r="1.5" />
+    </svg>
+  );
+}

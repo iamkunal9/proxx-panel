@@ -56,6 +56,7 @@ import {
   IconSpend,
   IconTag,
   IconUpdate,
+  IconVector,
 } from '@/components/proxx/icons';
 import { UpdatePill } from '@/features/update/components/UpdatePill'; // proxx
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
@@ -663,6 +664,12 @@ export function MainLayout() {
           labelKey: 'proxx.nav.pricing',
           metaKey: 'proxx.nav_meta.pricing',
           icon: <IconTag size={18} />,
+        },
+        {
+          path: '/decision-embedding-models',
+          labelKey: 'proxx.nav.passthrough_models',
+          metaKey: 'proxx.nav_meta.passthrough_models',
+          icon: <IconVector size={18} />,
         },
         ...(isApiKeyFunConfigured ? [quickStartNavItem] : []),
       ],

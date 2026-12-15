@@ -7,7 +7,8 @@ proxx (a fork of CLIProxyAPI; backend source lives at `../proxx`).
 The fork has two parts:
 
 1. A **reskin**: a Linear-style theme, dark by default, plus proxx branding.
-2. **New pages** for fork-only backend features: Spend & usage, Model groups, Pricing, Requests, Updates and Device login.
+2. **New pages** for fork-only backend features: Spend & usage, Model groups, Pricing, Requests, Updates,
+   Device login and Decision & embedding models.
 
 Both parts are designed so that `git merge upstream/main` keeps working with few or no conflicts.
 
@@ -58,6 +59,7 @@ All new code is in new files:
 - `src/features/requests/`
 - `src/features/update/`
 - `src/features/deviceAuth/`
+- `src/features/passthroughModels/`
 - `src/components/proxx/` (shared page primitives, formatters and icons)
 - `src/services/api/proxx*.ts` (API modules and normalization)
 - `src/types/proxx.ts`
@@ -224,6 +226,32 @@ What the page shows:
 - Active keys: name, time left, last use, the masked key as shown in Spend & usage, the allowed models, an
   edit-models dialog and Revoke.
 
+### Decision & embedding models (`/#/decision-embedding-models`)
+
+Upstream keys for the backend's passthrough routes: `/v1/systemone` (TypeSafe Jev), `/v1/decisions`
+(OpenAI Decisions) and `/v1/embeddings` (backend ADRs 0008 and 0011). Needs backend `api_level` 4; older
+backends answer 404 and the page shows the "Requires the proxx backend" state.
+
+- `GET /proxx/decisions` → `{typesafe, openai}`, each `{base-url, proxy-url, default-base-url,
+  api-keys: [{id, masked}]}`. `PUT /proxx/decisions` `{typesafe, openai}`, each `{base-url, proxy-url,
+  api-keys: [{id} | {key}]}`.
+- `GET /proxx/embeddings` → `{providers: [{name, base-url, proxy-url, api-keys: [{id, masked}],
+  models: [{name, alias}]}]}`. `PUT /proxx/embeddings` `{providers: [...]}` replaces the whole list.
+- Keys are only ever shown masked. A save lists stored keys by `{id}` and new keys by `{key}`; a stored key
+  that is not listed is removed. Raw values are sent once, for new keys only. Both PUTs answer with the new
+  masked view, which replaces the draft. Writes use the guard captured at load (`guardConfigConnection()`).
+
+What the page shows:
+
+- A help panel with the three client endpoints and the rule that embeddings never fall back to another
+  model (failover only between providers that list the same alias).
+- Decision models: one card per vendor with base URL (placeholder = vendor default), proxy URL and the key
+  list (add, remove). Saved with its own button.
+- Embedding providers: name, base URL (`<base URL>/embeddings`), proxy URL, keys and a model list (upstream
+  name + client alias; empty alias = name). The saved alias → providers routing is listed in failover order.
+  Validation mirrors the backend (name required and unique, base URL required and http(s), no duplicate
+  alias within a provider) and blocks the save button.
+
 ## Tests
 
 - `tests/proxxApi.test.ts` covers normalization and serialization in the API modules, date ranges,
@@ -233,6 +261,9 @@ What the page shows:
   request API normalization, live filtering and merging, and the cURL builder.
 - `tests/proxxDevice.test.ts` covers device status normalization, lifetime options, model entry parsing
   and matching, the login command and the time labels.
+- `tests/proxxPassthrough.test.ts` covers decision/embedding normalization, `{id}`/`{key}` serialization
+  (never a mask), key add/remove rules, validation, alias routes, the connection guard, the key list
+  markup, and route/nav/locale wiring.
 - `tests/proxxUpdate.test.ts` covers update status normalization, rendering in every state, the reconnect
   state machine (success, rollback, timeout, stale version, cancel, auto-apply), the store flow
   apply → waiting_idle → failed fetches → success with a mocked API and clock, 409/404 handling, the
