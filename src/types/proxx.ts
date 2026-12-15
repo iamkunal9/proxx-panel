@@ -308,3 +308,39 @@ export interface DeviceAuthStatus {
   tokens: DeviceToken[];
   availableModels: string[];
 }
+
+/** An upstream key in the decision/embedding editors. Stored keys come back only masked. */
+export interface PassthroughKey {
+  /** Stable id of a stored key (SHA-256 prefix); absent for a key added in this draft. */
+  id?: string;
+  /** Masked form shown for a stored key. */
+  masked: string;
+  /** Raw value of a key added in this draft; never set for stored keys. */
+  key?: string;
+}
+
+export type DecisionVendorId = 'typesafe' | 'openai';
+
+export interface DecisionVendorConfig {
+  baseUrl: string;
+  proxyUrl: string;
+  defaultBaseUrl: string;
+  keys: PassthroughKey[];
+}
+
+export type DecisionsConfig = Record<DecisionVendorId, DecisionVendorConfig>;
+
+export interface EmbeddingModelConfig {
+  /** Upstream model id. */
+  name: string;
+  /** Name clients send; empty means `name`. */
+  alias: string;
+}
+
+export interface EmbeddingProviderConfig {
+  name: string;
+  baseUrl: string;
+  proxyUrl: string;
+  keys: PassthroughKey[];
+  models: EmbeddingModelConfig[];
+}
