@@ -8,7 +8,8 @@ The fork has two parts:
 
 1. A **reskin**: a Linear-style theme, dark by default, plus proxx branding.
 2. **New pages** for fork-only backend features: Spend & usage, Model groups, Pricing, Requests, Updates,
-   Device login, plus a Decision & embedding models section on the AI providers page.
+   Device login, plus three provider brands on the AI providers page (TypeSafe, OpenAI Decisions,
+   Embeddings).
 
 Both parts are designed so that `git merge upstream/main` keeps working with few or no conflicts.
 
@@ -59,14 +60,16 @@ All new code is in new files:
 - `src/features/requests/`
 - `src/features/update/`
 - `src/features/deviceAuth/`
-- `src/features/passthroughModels/`
+- `src/features/passthroughModels/` (key/validation logic shared by the brands below)
+- `src/features/providers/proxx/` (decision/embeddings provider brands)
 - `src/components/proxx/` (shared page primitives, formatters and icons)
 - `src/services/api/proxx*.ts` (API modules and normalization)
 - `src/types/proxx.ts`
 
 Routes are added in `src/router/MainRoutes.tsx`. The dashboard renders `<SpendStrip />` with one
 line in `src/features/dashboard/DashboardPage.tsx`. The Logs page error-log tab has a one-line link
-to `/requests` (`src/features/logs/LogsPage.tsx`). `ProvidersWorkbenchPage.tsx` renders the decision & embedding section (`// proxx` hook).
+to `/requests` (`src/features/logs/LogsPage.tsx`). The AI providers workbench gets the decision &
+embeddings brands through the `// proxx` hooks listed in their section below.
 `MainLayout.tsx` renders `<UpdatePill />` in the header
 actions and Device login + Updates entries in the Control group (`// proxx` hooks).
 
@@ -227,36 +230,56 @@ What the page shows:
 - Active keys: name, time left, last use, the masked key as shown in Spend & usage, the allowed models, an
   edit-models dialog and Revoke.
 
-### Decision & embedding models (section of `/#/ai-providers`)
+### Decision & embedding providers (brands on `/#/ai-providers`)
 
-Rendered at the bottom of the AI providers page, so every upstream key is edited in one place. The hook
-is two lines in `src/features/providers/ProvidersWorkbenchPage.tsx` (an import and
-`<PassthroughModelsPage embedded />`). Against a non-proxx backend the section renders nothing. The old
-`/#/decision-embedding-models` route redirects to `/#/ai-providers`.
+Upstream keys for the backend's passthrough routes `/v1/systemone` (TypeSafe Jev), `/v1/decisions`
+(OpenAI Decisions) and `/v1/embeddings` (backend ADRs 0008 and 0011) appear as three ordinary brands in the
+AI providers workbench: **TypeSafe (Jev)**, **OpenAI Decisions** and **Embeddings**. They sit in the same
+rail after the upstream brands, use the same resource table, "New" button, view/edit sheet, delete
+confirmation and notifications. Needs backend `api_level` 4; against a backend without the routes
+(404/501) the three brands are not added. The old `/#/decision-embedding-models` route redirects to
+`/#/ai-providers` with Embeddings selected.
 
-Upstream keys for the backend's passthrough routes: `/v1/systemone` (TypeSafe Jev), `/v1/decisions`
-(OpenAI Decisions) and `/v1/embeddings` (backend ADRs 0008 and 0011). Needs backend `api_level` 4; older
-backends answer 404 and the page shows the "Requires the proxx backend" state.
+Data does not come from the generic config but from the proxx routes (`src/services/api/proxxPassthrough.ts`):
 
 - `GET /proxx/decisions` → `{typesafe, openai}`, each `{base-url, proxy-url, default-base-url,
-  api-keys: [{id, masked}]}`. `PUT /proxx/decisions` `{typesafe, openai}`, each `{base-url, proxy-url,
-  api-keys: [{id} | {key}]}`.
+  api-keys: [{id, masked}]}`. `PUT /proxx/decisions` `{typesafe?, openai?}`, each `{base-url, proxy-url,
+  api-keys: [{id} | {key}]}`; the panel sends only the vendor being saved (an omitted vendor is unchanged).
 - `GET /proxx/embeddings` → `{providers: [{name, base-url, proxy-url, api-keys: [{id, masked}],
   models: [{name, alias}]}]}`. `PUT /proxx/embeddings` `{providers: [...]}` replaces the whole list.
 - Keys are only ever shown masked. A save lists stored keys by `{id}` and new keys by `{key}`; a stored key
-  that is not listed is removed. Raw values are sent once, for new keys only. Both PUTs answer with the new
-  masked view, which replaces the draft. Writes use the guard captured at load (`guardConfigConnection()`).
+  that is not listed is removed. Raw values are sent once, for new keys only. Both PUTs hot-apply and answer
+  with the new masked view, which replaces the workbench data. Writes use the guard captured at load
+  (`guardConfigConnection()`).
 
-What the page shows:
+What the user sees:
 
-- A help panel with the three client endpoints and the rule that embeddings never fall back to another
-  model (failover only between providers that list the same alias).
-- Decision models: one card per vendor with base URL (placeholder = vendor default), proxy URL and the key
-  list (add, remove). Saved with its own button.
-- Embedding providers: name, base URL (`<base URL>/embeddings`), proxy URL, keys and a model list (upstream
-  name + client alias; empty alias = name). The saved alias → providers routing is listed in failover order.
-  Validation mirrors the backend (name required and unique, base URL required and http(s), no duplicate
-  alias within a provider) and blocks the save button.
+- TypeSafe and OpenAI Decisions: one config per vendor, shown as one row once anything is configured
+  (name, first masked key + count, base URL or "<default> (default)", proxy, key count, status "Active" or
+  "No keys"). "New" opens that row for editing when it exists. The sheet has base URL (placeholder = vendor
+  default), proxy URL and the key list (masked stored keys, remove, add; a key still typed in the input is
+  added on save). Delete clears the vendor's keys, base URL and proxy URL.
+- Embeddings: one row per provider (name, masked key + count, base URL, proxy, keys and models counts);
+  the toolbar's model filter and search see upstream names and aliases. The sheet adds name (required),
+  base URL (required, `<base URL>/embeddings`) and model rows (upstream name, client alias). The whole list
+  is validated like the backend before the PUT (name required and unique, base URL http(s), no duplicate
+  alias within a provider).
+- There is no enable toggle and no usage bar: these upstreams have neither.
+
+Hooks in upstream files (all marked `// proxx`, all logic in `src/features/providers/proxx/`):
+
+| File | Hook |
+| --- | --- |
+| `src/features/providers/types.ts` | `ProviderBrand` gains `ProxxProviderBrand`, `ProviderResourceSelector` gains `ProxxResourceSelector`, `ProviderEntryFormInput.proxx` carries the draft. |
+| `src/features/providers/descriptors.ts` | `...PROXX_PROVIDER_DESCRIPTORS` and `...PROXX_PROVIDER_BRANDS` (brand order, also validates the saved active brand). |
+| `src/features/providers/brandLogos.ts` | `...PROXX_PROVIDER_LOGOS` (inline SVG glyphs; OpenAI Decisions reuses the OpenAI logo). |
+| `src/features/providers/ProvidersWorkbenchPage.tsx` | `useProxxWorkbench(useProviderWorkbench(), !fixedBrand)` wraps the workbench (groups, refetch, create/update/delete dispatch); `openCreate` opens an existing decision vendor for editing. |
+| `src/features/providers/components/ProviderCategoryList.tsx` | Brand name via `providerBrandNameKey()`. |
+| `src/features/providers/components/ProviderResourcePanel.tsx` | Brand name via `providerBrandNameKey()`, `<ProxxBrandHint>` (client route) under the title, `<ProxxResourceTable>` for proxx brands. |
+| `src/features/providers/sheets/ProviderSheet.tsx` | Title via `providerBrandNameKey()`, `<ProxxResourceDetail>` and `<ProxxProviderForm>` for proxx brands. |
+| `src/router/MainRoutes.tsx` | `/decision-embedding-models` → `<ProxxEmbeddingsRedirect />`. |
+
+Brand names and texts live in `proxx.passthrough` in every locale (`brands.*`, `brand_hint.*`, ...).
 
 ## Tests
 
@@ -268,8 +291,11 @@ What the page shows:
 - `tests/proxxDevice.test.ts` covers device status normalization, lifetime options, model entry parsing
   and matching, the login command and the time labels.
 - `tests/proxxPassthrough.test.ts` covers decision/embedding normalization, `{id}`/`{key}` serialization
-  (never a mask), key add/remove rules, validation, alias routes, the connection guard, the key list
-  markup, and route/nav/locale wiring.
+  (never a mask), key add/remove rules, validation, the connection guard, and route/nav/locale wiring.
+- `tests/proxxProviderBrands.test.ts` covers the brand registration, mapping to workbench resources,
+  drafts (pending key, dirty signature, validation), the single-vendor decision PUT, the embeddings list PUT
+  (other providers keep key ids, duplicate names refused before the request), delete, the table and sheet
+  markup, locale keys and the upstream hook markers.
 - `tests/proxxUpdate.test.ts` covers update status normalization, rendering in every state, the reconnect
   state machine (success, rollback, timeout, stale version, cancel, auto-apply), the store flow
   apply → waiting_idle → failed fetches → success with a mocked API and clock, 409/404 handling, the

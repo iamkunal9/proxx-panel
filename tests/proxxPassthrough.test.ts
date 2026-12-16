@@ -1,7 +1,5 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { existsSync, readFileSync } from 'node:fs';
 import i18n from '@/i18n';
 import { apiClient } from '@/services/api/client';
 import {
@@ -15,10 +13,8 @@ import {
   serializeEmbeddings,
 } from '@/services/api/proxxPassthrough';
 import { isProxxUnavailable } from '@/services/api/proxxShared';
-import { KeyList } from '@/features/passthroughModels/components/KeyList';
 import {
   addKey,
-  aliasRoutes,
   emptyProvider,
   removeKey,
   validateDecisionVendor,
@@ -149,7 +145,7 @@ describe('proxx passthrough keys API', () => {
   });
 });
 
-describe('passthrough page logic', () => {
+describe('passthrough draft logic', () => {
   const provider = (patch: Partial<EmbeddingProviderConfig>): EmbeddingProviderConfig => ({
     ...emptyProvider(),
     name: 'p',
@@ -191,49 +187,15 @@ describe('passthrough page logic', () => {
     );
   });
 
-  test('lists alias routes in failover order', () => {
-    expect(
-      aliasRoutes([
-        provider({ name: 'first', models: [{ name: 'Qwen/Q', alias: 'qwen' }] }),
-        provider({
-          name: 'second',
-          models: [
-            { name: 'q8b', alias: 'qwen' },
-            { name: 'bge', alias: '' },
-          ],
-        }),
-      ])
-    ).toEqual([
-      { alias: 'qwen', providers: ['first', 'second'] },
-      { alias: 'bge', providers: ['second'] },
-    ]);
-  });
-
-  test('KeyList renders masked keys and marks new ones', () => {
-    const html = renderToStaticMarkup(
-      createElement(KeyList, {
-        label: 'OpenAI API keys',
-        keys: [
-          { id: 'a', masked: 'sk-a...wxyz' },
-          { key: 'new-key-1234-5678', masked: 'new-...5678' },
-        ],
-        onChange: () => {},
-      })
-    );
-    expect(html).toContain('sk-a...wxyz');
-    expect(html).toContain('new-...5678');
-    expect(html).not.toContain('new-key-1234-5678');
-    expect(html).toContain('Remove key sk-a...wxyz');
-    expect(html).toContain('>new<');
-  });
-
-  test('section lives on the AI providers page, old route redirects, every locale wired up', () => {
+  test('brands live in the AI providers workbench, old route redirects, every locale wired up', () => {
     const routes = readFileSync('src/router/MainRoutes.tsx', 'utf8');
     expect(routes).toContain(
-      '{ path: \'/decision-embedding-models\', element: <Navigate to="/ai-providers" replace /> }'
+      "{ path: '/decision-embedding-models', element: <ProxxEmbeddingsRedirect /> }"
     );
     const providers = readFileSync('src/features/providers/ProvidersWorkbenchPage.tsx', 'utf8');
-    expect(providers).toContain('<PassthroughModelsPage embedded />');
+    expect(providers).toContain('useProxxWorkbench(useProviderWorkbench(), !fixedBrand)');
+    expect(providers).not.toContain('PassthroughModelsPage');
+    expect(existsSync('src/features/passthroughModels/PassthroughModelsPage.tsx')).toBe(false);
     const layout = readFileSync('src/components/layout/MainLayout.tsx', 'utf8');
     expect(layout).not.toContain('/decision-embedding-models');
     const en = JSON.parse(readFileSync('src/i18n/locales/en.json', 'utf8')).proxx.passthrough;
@@ -241,9 +203,11 @@ describe('passthrough page logic', () => {
       const messages = JSON.parse(readFileSync(`src/i18n/locales/${locale}.json`, 'utf8')).proxx;
       expect(messages.nav.passthrough_models).toBeUndefined();
       expect(Object.keys(messages.passthrough).sort()).toEqual(Object.keys(en).sort());
-      expect(Object.keys(messages.passthrough.errors).sort()).toEqual(
-        Object.keys(en.errors).sort()
-      );
+      for (const group of ['errors', 'brands', 'brand_hint']) {
+        expect(Object.keys(messages.passthrough[group]).sort()).toEqual(
+          Object.keys(en[group]).sort()
+        );
+      }
     }
   });
 });

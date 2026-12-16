@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { PROVIDER_LOGOS } from '../brandLogos';
 import type { ProviderBrand, ProviderGroup } from '../types';
+import { providerBrandNameKey } from '../proxx'; // proxx
 import styles from './ProviderCategoryList.module.scss';
 
 interface ProviderCategoryListProps {
@@ -80,7 +81,7 @@ export function ProviderCategoryList({ groups, activeBrand, onSelect }: Provider
               ) : null}
               <span className={styles.itemText}>
                 <span className={styles.itemTitle}>
-                  {t(`providersPage.providerNames.${group.id}`)}
+                  {t(providerBrandNameKey(group.id)) /* proxx */}
                 </span>
                 <span className={styles.itemSubtitle}>
                   {t('providersPage.categories.activeCount', {

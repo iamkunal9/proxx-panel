@@ -18,6 +18,7 @@ import { useAuthStore } from '@/stores';
 import { SpendPage } from '@/features/spend/SpendPage';
 import { ModelGroupsPage } from '@/features/modelGroups/ModelGroupsPage';
 import { DeviceAuthPage } from '@/features/deviceAuth/DeviceAuthPage'; // proxx
+import { ProxxEmbeddingsRedirect } from '@/features/providers/proxx'; // proxx
 import { PricingPage } from '@/features/pricing/PricingPage';
 import { RequestsPage } from '@/features/requests/RequestsPage';
 import { UpdatesPage } from '@/features/update/UpdatesPage';
@@ -40,7 +41,7 @@ const createMainRoutes = (supportsPlugin: boolean) => [
   { path: '/spend', element: <SpendPage /> },
   { path: '/model-groups', element: <ModelGroupsPage /> },
   { path: '/device-login', element: <DeviceAuthPage /> }, // proxx
-  { path: '/decision-embedding-models', element: <Navigate to="/ai-providers" replace /> }, // proxx: now a section of AI providers
+  { path: '/decision-embedding-models', element: <ProxxEmbeddingsRedirect /> }, // proxx: now the Embeddings brand of AI providers
   { path: '/pricing', element: <PricingPage /> },
   ...(supportsPlugin
     ? [

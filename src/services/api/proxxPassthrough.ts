@@ -3,7 +3,8 @@
  *
  * `GET /proxx/decisions` → `{typesafe, openai}`, each
  *   `{base-url, proxy-url, default-base-url, api-keys: [{id, masked}]}`.
- * `PUT /proxx/decisions` `{typesafe?, openai?}`, each `{base-url, proxy-url, api-keys: [{id} | {key}]}`.
+ * `PUT /proxx/decisions` `{typesafe?, openai?}`, each `{base-url, proxy-url, api-keys: [{id} | {key}]}`;
+ *   an omitted vendor is left unchanged.
  * `GET /proxx/embeddings` → `{providers: [{name, base-url, proxy-url, api-keys: [{id, masked}],
  *   models: [{name, alias}]}]}`.
  * `PUT /proxx/embeddings` `{providers: [...]}` with `api-keys: [{id} | {key}]` (replaces the list).
@@ -31,7 +32,7 @@ export const EMBEDDINGS_PATH = '/proxx/embeddings';
 
 export const DECISION_VENDORS: readonly DecisionVendorId[] = ['typesafe', 'openai'];
 
-const DEFAULT_BASE_URLS: Record<DecisionVendorId, string> = {
+export const DEFAULT_BASE_URLS: Record<DecisionVendorId, string> = {
   typesafe: 'https://api.typesafe.ai',
   openai: 'https://api.openai.com/v1',
 };
@@ -105,13 +106,17 @@ export function serializeKeys(keys: PassthroughKey[]): Array<{ id: string } | { 
   return out;
 }
 
+export const serializeDecisionVendor = (value: DecisionVendorConfig) => ({
+  'base-url': value.baseUrl.trim(),
+  'proxy-url': value.proxyUrl.trim(),
+  'api-keys': serializeKeys(value.keys),
+});
+
 export function serializeDecisions(config: DecisionsConfig) {
-  const vendor = (value: DecisionVendorConfig) => ({
-    'base-url': value.baseUrl.trim(),
-    'proxy-url': value.proxyUrl.trim(),
-    'api-keys': serializeKeys(value.keys),
-  });
-  return { typesafe: vendor(config.typesafe), openai: vendor(config.openai) };
+  return {
+    typesafe: serializeDecisionVendor(config.typesafe),
+    openai: serializeDecisionVendor(config.openai),
+  };
 }
 
 export function serializeEmbeddings(providers: EmbeddingProviderConfig[]) {
@@ -140,6 +145,17 @@ export const proxxPassthroughApi = {
     assertSameConnection: () => void = guardConfigConnection()
   ): Promise<DecisionsConfig> {
     const payload = serializeDecisions(config);
+    assertSameConnection();
+    return normalizeDecisions(await apiClient.put(DECISIONS_PATH, payload));
+  },
+
+  /** Writes one vendor; the backend leaves an omitted vendor unchanged. */
+  async saveDecisionVendor(
+    vendor: DecisionVendorId,
+    config: DecisionVendorConfig,
+    assertSameConnection: () => void = guardConfigConnection()
+  ): Promise<DecisionsConfig> {
+    const payload = { [vendor]: serializeDecisionVendor(config) };
     assertSameConnection();
     return normalizeDecisions(await apiClient.put(DECISIONS_PATH, payload));
   },

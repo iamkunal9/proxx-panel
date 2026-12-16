@@ -31,7 +31,7 @@ import {
   type ProvidersWorkbenchUiState,
 } from './uiState';
 import type { ProviderBrand, ProviderResource, ProviderSortBy, SortDir } from './types';
-import { PassthroughModelsPage } from '@/features/passthroughModels/PassthroughModelsPage'; // proxx
+import { getProxxSingletonResource, useProxxWorkbench } from './proxx'; // proxx
 import styles from './ProvidersWorkbenchPage.module.scss';
 
 type SheetMode = 'detail' | 'create' | 'edit';
@@ -107,7 +107,7 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
   const pageTransitionLayer = usePageTransitionLayer();
   const isCurrentLayer = pageTransitionLayer ? pageTransitionLayer.status === 'current' : true;
 
-  const workbench = useProviderWorkbench();
+  const workbench = useProxxWorkbench(useProviderWorkbench(), !fixedBrand); // proxx
   const [uiState, setUiState] = useState<ProvidersWorkbenchUiState>(readProvidersWorkbenchUiState);
   const [sheetState, setSheetState] = useState<SheetState>({
     open: false,
@@ -292,8 +292,10 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
 
   const openCreate = useCallback(() => {
     const brand = activeBrand;
+    const single = getProxxSingletonResource(activeGroup); // proxx: one config per decision vendor
+    if (single) return setSheetState({ open: true, brand, mode: 'edit', resource: single }); // proxx
     setSheetState({ open: true, brand, mode: 'create', resource: null });
-  }, [activeBrand]);
+  }, [activeBrand, activeGroup]);
 
   const openView = useCallback((resource: ProviderResource) => {
     setSheetState({
@@ -475,9 +477,6 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
           />
         )}
       </div>
-
-      {/* proxx: decision-model keys and embedding providers */}
-      {!fixedBrand ? <PassthroughModelsPage embedded /> : null}
 
       {!fixedBrand ? (
         <ProviderSheet

@@ -7,6 +7,7 @@ import type { ThinkingLevel } from './thinkingLevels';
 import type { RuntimePolicyDraft } from './runtimePolicy';
 import type { ModelOptionsInput } from './modelOptions';
 import type { ProviderBehaviorOptions } from '@/types/provider';
+import type { ProxxProviderBrand, ProxxProviderDraft, ProxxResourceSelector } from './proxx/brands'; // proxx
 
 export type ProviderBrand =
   | 'gemini'
@@ -21,7 +22,8 @@ export type ProviderBrand =
   | 'fennoAI'
   | 'qiniuCloud'
   | 'aiCodeMirror'
-  | 'kimi';
+  | 'kimi'
+  | ProxxProviderBrand; // proxx
 
 export type SponsorProviderBrand = 'apikeyFun' | 'fennoAI' | 'qiniuCloud' | 'aiCodeMirror' | 'kimi';
 
@@ -74,7 +76,8 @@ export type ProviderResourceSelector =
       claudeIndices: number[];
       codexIndices: number[];
       geminiIndices: number[];
-    };
+    }
+  | ProxxResourceSelector; // proxx
 
 export interface ProviderResourceFlags {
   cloakEnabled?: boolean;
@@ -219,4 +222,6 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions {
   apiKeyEntries?: ApiKeyEntryInput[];
   /** APIKEY.FUN stores one grouped key per platform protocol. */
   sponsorKeyEntries?: SponsorKeyEntryInput[];
+  /** proxx: decision/embeddings draft; only read by the proxx save path. */
+  proxx?: ProxxProviderDraft; // proxx
 }
