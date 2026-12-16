@@ -2517,8 +2517,7 @@
       "pricing": "Цены",
       "requests": "Запросы",
       "updates": "Updates",
-      "device_login": "Device login",
-      "passthrough_models": "Модели решений и эмбеддингов"
+      "device_login": "Device login"
     },
     "nav_meta": {
       "spend": "Стоимость, токены и запросы",
@@ -2526,8 +2525,7 @@
       "pricing": "Цены моделей и переопределения",
       "requests": "Журнал запросов",
       "updates": "Self-update the proxx binary",
-      "device_login": "Temporary keys for other machines",
-      "passthrough_models": "Ключи решений и провайдеры эмбеддингов"
+      "device_login": "Temporary keys for other machines"
     },
     "common": {
       "refresh": "Refresh",

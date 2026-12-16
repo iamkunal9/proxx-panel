@@ -220,3 +220,13 @@
     margin: 0;
   }
 }
+
+/* Section at the bottom of the AI providers page. */
+.embedded {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}

@@ -227,16 +227,19 @@ describe('passthrough page logic', () => {
     expect(html).toContain('>new<');
   });
 
-  test('route, nav entry and every locale are wired up', () => {
+  test('section lives on the AI providers page, old route redirects, every locale wired up', () => {
     const routes = readFileSync('src/router/MainRoutes.tsx', 'utf8');
-    expect(routes).toContain("path: '/decision-embedding-models'");
+    expect(routes).toContain(
+      '{ path: \'/decision-embedding-models\', element: <Navigate to="/ai-providers" replace /> }'
+    );
+    const providers = readFileSync('src/features/providers/ProvidersWorkbenchPage.tsx', 'utf8');
+    expect(providers).toContain('<PassthroughModelsPage embedded />');
     const layout = readFileSync('src/components/layout/MainLayout.tsx', 'utf8');
-    expect(layout).toContain("labelKey: 'proxx.nav.passthrough_models'");
+    expect(layout).not.toContain('/decision-embedding-models');
     const en = JSON.parse(readFileSync('src/i18n/locales/en.json', 'utf8')).proxx.passthrough;
     for (const locale of LOCALES) {
       const messages = JSON.parse(readFileSync(`src/i18n/locales/${locale}.json`, 'utf8')).proxx;
-      expect(typeof messages.nav.passthrough_models).toBe('string');
-      expect(typeof messages.nav_meta.passthrough_models).toBe('string');
+      expect(messages.nav.passthrough_models).toBeUndefined();
       expect(Object.keys(messages.passthrough).sort()).toEqual(Object.keys(en).sort());
       expect(Object.keys(messages.passthrough.errors).sort()).toEqual(
         Object.keys(en.errors).sort()

@@ -8,7 +8,7 @@ The fork has two parts:
 
 1. A **reskin**: a Linear-style theme, dark by default, plus proxx branding.
 2. **New pages** for fork-only backend features: Spend & usage, Model groups, Pricing, Requests, Updates,
-   Device login and Decision & embedding models.
+   Device login, plus a Decision & embedding models section on the AI providers page.
 
 Both parts are designed so that `git merge upstream/main` keeps working with few or no conflicts.
 
@@ -66,7 +66,8 @@ All new code is in new files:
 
 Routes are added in `src/router/MainRoutes.tsx`. The dashboard renders `<SpendStrip />` with one
 line in `src/features/dashboard/DashboardPage.tsx`. The Logs page error-log tab has a one-line link
-to `/requests` (`src/features/logs/LogsPage.tsx`). `MainLayout.tsx` renders `<UpdatePill />` in the header
+to `/requests` (`src/features/logs/LogsPage.tsx`). `ProvidersWorkbenchPage.tsx` renders the decision & embedding section (`// proxx` hook).
+`MainLayout.tsx` renders `<UpdatePill />` in the header
 actions and Device login + Updates entries in the Control group (`// proxx` hooks).
 
 Each page calls `/v8/management/proxx/*` through the shared `apiClient`. A 404 (or 501) means the
@@ -226,7 +227,12 @@ What the page shows:
 - Active keys: name, time left, last use, the masked key as shown in Spend & usage, the allowed models, an
   edit-models dialog and Revoke.
 
-### Decision & embedding models (`/#/decision-embedding-models`)
+### Decision & embedding models (section of `/#/ai-providers`)
+
+Rendered at the bottom of the AI providers page, so every upstream key is edited in one place. The hook
+is two lines in `src/features/providers/ProvidersWorkbenchPage.tsx` (an import and
+`<PassthroughModelsPage embedded />`). Against a non-proxx backend the section renders nothing. The old
+`/#/decision-embedding-models` route redirects to `/#/ai-providers`.
 
 Upstream keys for the backend's passthrough routes: `/v1/systemone` (TypeSafe Jev), `/v1/decisions`
 (OpenAI Decisions) and `/v1/embeddings` (backend ADRs 0008 and 0011). Needs backend `api_level` 4; older

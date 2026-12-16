@@ -2513,8 +2513,7 @@
       "pricing": "Fiyatlandırma",
       "requests": "İstekler",
       "updates": "Updates",
-      "device_login": "Device login",
-      "passthrough_models": "Karar ve gömme modelleri"
+      "device_login": "Device login"
     },
     "nav_meta": {
       "spend": "Maliyet, token ve istekler",
@@ -2522,8 +2521,7 @@
       "pricing": "Model fiyatları ve geçersiz kılmalar",
       "requests": "İstek günlüğü kayıtları",
       "updates": "Self-update the proxx binary",
-      "device_login": "Temporary keys for other machines",
-      "passthrough_models": "Karar anahtarları ve gömme sağlayıcıları"
+      "device_login": "Temporary keys for other machines"
     },
     "common": {
       "refresh": "Refresh",

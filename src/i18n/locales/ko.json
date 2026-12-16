@@ -2513,8 +2513,7 @@
       "pricing": "가격",
       "requests": "요청",
       "updates": "Updates",
-      "device_login": "Device login",
-      "passthrough_models": "결정 및 임베딩 모델"
+      "device_login": "Device login"
     },
     "nav_meta": {
       "spend": "비용, 토큰, 요청",
@@ -2522,8 +2521,7 @@
       "pricing": "모델 가격 및 재정의",
       "requests": "요청 로그 기록",
       "updates": "Self-update the proxx binary",
-      "device_login": "Temporary keys for other machines",
-      "passthrough_models": "결정 키와 임베딩 제공자"
+      "device_login": "Temporary keys for other machines"
     },
     "common": {
       "refresh": "Refresh",
