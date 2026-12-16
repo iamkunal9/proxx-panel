@@ -16,6 +16,7 @@ import xaiDarkLogo from '@/assets/icons/grok-dark.svg';
 import kimiLightLogo from '@/assets/icons/kimi-light.svg';
 import kimiDarkLogo from '@/assets/icons/kimi-dark.svg';
 import type { ProviderBrand } from './types';
+import { PROXX_PROVIDER_LOGOS } from './proxx/brands'; // proxx
 
 export interface ProviderBrandLogo {
   src: string;
@@ -47,4 +48,5 @@ export const PROVIDER_LOGOS: Record<ProviderBrandLogoKey, ProviderBrandLogo> = {
     transparent: true,
     themeSurface: true,
   },
+  ...PROXX_PROVIDER_LOGOS, // proxx
 };

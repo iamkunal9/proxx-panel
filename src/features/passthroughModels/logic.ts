@@ -1,7 +1,8 @@
 /**
- * Draft editing and validation for the decision/embedding models page. Validation mirrors the
- * backend (internal/api/handlers/management/passthrough_keys_proxx.go) so most errors show before
- * a save; the backend still has the final word.
+ * Draft editing and validation for the decision-model and embeddings provider brands
+ * (`src/features/providers/proxx/`). Validation mirrors the backend
+ * (internal/api/handlers/management/passthrough_keys_proxx.go) so most errors show before a save;
+ * the backend still has the final word.
  */
 
 import { maskKey } from '@/services/api/proxxPassthrough';
@@ -88,22 +89,3 @@ export const emptyProvider = (): EmbeddingProviderConfig => ({
   keys: [],
   models: [{ name: '', alias: '' }],
 });
-
-/** Client aliases with the providers that serve each, in config order (failover order). */
-export function aliasRoutes(providers: EmbeddingProviderConfig[]): Array<{
-  alias: string;
-  providers: string[];
-}> {
-  const routes = new Map<string, string[]>();
-  for (const provider of providers) {
-    for (const model of provider.models) {
-      const alias = resolvedAlias(model);
-      if (!alias) continue;
-      const list = routes.get(alias) ?? [];
-      if (provider.name.trim() && !list.includes(provider.name.trim()))
-        list.push(provider.name.trim());
-      routes.set(alias, list);
-    }
-  }
-  return [...routes.entries()].map(([alias, list]) => ({ alias, providers: list }));
-}

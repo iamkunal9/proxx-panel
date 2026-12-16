@@ -11,6 +11,12 @@ import type { UseProviderWorkbenchResult } from '../useProviderWorkbench';
 import { BaseProviderForm } from './forms/BaseProviderForm';
 import { ResourceDetailView } from './ResourceDetailView';
 import { SponsorProviderForm } from './forms/SponsorProviderForm';
+import {
+  ProxxProviderForm,
+  ProxxResourceDetail,
+  isProxxBrand,
+  providerBrandNameKey,
+} from '../proxx'; // proxx
 import styles from './forms/sharedForm.module.scss';
 
 type SheetMode = 'detail' | 'create' | 'edit';
@@ -96,16 +102,13 @@ export function ProviderSheet({
     });
   }, [confirmDiscardIfDirty, onClose]);
 
+  const brandName = t(providerBrandNameKey(state.brand)); // proxx
   const titleText =
     state.mode === 'create'
-      ? `${t('providersPage.form.createEyebrow')} · ${t(
-          `providersPage.providerNames.${state.brand}`
-        )}`
+      ? `${t('providersPage.form.createEyebrow')} · ${brandName}`
       : state.mode === 'edit'
-        ? `${t('providersPage.form.editEyebrow')} · ${t(
-            `providersPage.providerNames.${state.brand}`
-          )}`
-        : `${t('providersPage.detail.title')} · ${t(`providersPage.providerNames.${state.brand}`)}`;
+        ? `${t('providersPage.form.editEyebrow')} · ${brandName}`
+        : `${t('providersPage.detail.title')} · ${brandName}`;
 
   const handleCreate = useCallback(
     async (input: ProviderEntryFormInput) => {
@@ -140,9 +143,26 @@ export function ProviderSheet({
       if (!state.resource) {
         return null;
       }
+      if (isProxxBrand(state.resource.brand))
+        return <ProxxResourceDetail resource={state.resource} />; // proxx
       return <ResourceDetailView resource={state.resource} usageByProvider={usageByProvider} />;
     }
     const formKey = `${state.brand}:${state.resource?.id ?? 'new'}:${state.mode}`;
+    if (isProxxBrand(state.brand)) {
+      // proxx: decision/embeddings brands
+      return (
+        <ProxxProviderForm
+          key={formKey}
+          brand={state.brand}
+          resource={state.resource}
+          mode={state.mode}
+          mutating={formMutating}
+          formId={formId}
+          onSubmit={state.mode === 'create' ? handleCreate : handleUpdate}
+          onDirtyChange={handleDirtyChange}
+        />
+      );
+    }
     if (isMultiProtocolSponsorBrand(state.brand)) {
       return (
         <SponsorProviderForm

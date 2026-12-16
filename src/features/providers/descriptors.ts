@@ -1,4 +1,5 @@
 import type { ProviderBrand } from './types';
+import { PROXX_PROVIDER_BRANDS, PROXX_PROVIDER_DESCRIPTORS } from './proxx/brands'; // proxx
 
 export interface ProviderDescriptor {
   id: ProviderBrand;
@@ -283,6 +284,7 @@ export const PROVIDER_DESCRIPTORS: Record<ProviderBrand, ProviderDescriptor> = {
     supportsApiKeyEntries: false,
     sheetSize: 'md',
   },
+  ...PROXX_PROVIDER_DESCRIPTORS, // proxx
 };
 
 export const getProviderBehaviorCapabilities = (brand: ProviderBrand) => ({
@@ -321,4 +323,5 @@ export const PROVIDER_BRAND_ORDER: ProviderBrand[] = [
   'fennoAI',
   'qiniuCloud',
   'aiCodeMirror',
+  ...PROXX_PROVIDER_BRANDS, // proxx
 ];

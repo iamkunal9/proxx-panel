@@ -9,6 +9,7 @@ import type { ProviderGroup, ProviderResource } from '../types';
 import { ProviderResourceTable } from './ProviderResourceTable';
 import { ProviderResourceToolbar } from './ProviderResourceToolbar';
 import type { ProviderSortBy, SortDir } from '../types';
+import { ProxxBrandHint, ProxxResourceTable, isProxxBrand, providerBrandNameKey } from '../proxx'; // proxx
 import styles from './ProviderResourcePanel.module.scss';
 
 export interface ProviderPanelControls {
@@ -54,7 +55,7 @@ export function ProviderResourcePanel({
 }: ProviderResourcePanelProps) {
   const { t, i18n } = useTranslation();
   const logo = PROVIDER_LOGOS[group.id];
-  const providerTitle = t(`providersPage.providerNames.${group.id}`);
+  const providerTitle = t(providerBrandNameKey(group.id)); // proxx
   const hasProviderInfo = group.resources.length > 0;
   const showSponsorRegistrationLink = group.id === 'apikeyFun' && !hasProviderInfo;
   const showSponsorDashboardLink = group.id === 'apikeyFun' && hasProviderInfo;
@@ -121,6 +122,7 @@ export function ProviderResourcePanel({
             ) : (
               <div className={styles.titleRow}>{titleContent}</div>
             )}
+            <ProxxBrandHint brand={group.id} /* proxx */ />
             {showSponsorDashboardLink ? (
               <a
                 className={styles.sponsorLink}
@@ -207,6 +209,15 @@ export function ProviderResourcePanel({
             )}
           </div>
         </div>
+      ) : isProxxBrand(group.id) ? ( // proxx
+        <ProxxResourceTable
+          resources={filteredResources}
+          selectedId={selectedId}
+          disableMutations={disableMutations}
+          onView={onView}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
       ) : (
         <ProviderResourceTable
           resources={filteredResources}
