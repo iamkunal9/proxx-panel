@@ -2519,8 +2519,7 @@
       "pricing": "Giá",
       "requests": "Yêu cầu",
       "updates": "Updates",
-      "device_login": "Device login",
-      "passthrough_models": "Mô hình quyết định & embedding"
+      "device_login": "Device login"
     },
     "nav_meta": {
       "spend": "Chi phí, token và yêu cầu",
@@ -2528,8 +2527,7 @@
       "pricing": "Giá theo mô hình và ghi đè",
       "requests": "Nhật ký yêu cầu",
       "updates": "Self-update the proxx binary",
-      "device_login": "Temporary keys for other machines",
-      "passthrough_models": "Khóa quyết định và nhà cung cấp embedding"
+      "device_login": "Temporary keys for other machines"
     },
     "common": {
       "refresh": "Refresh",

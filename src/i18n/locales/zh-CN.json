@@ -2506,8 +2506,7 @@
       "pricing": "定价",
       "requests": "请求",
       "updates": "Updates",
-      "device_login": "Device login",
-      "passthrough_models": "决策与嵌入模型"
+      "device_login": "Device login"
     },
     "nav_meta": {
       "spend": "费用、Token 与请求",
@@ -2515,8 +2514,7 @@
       "pricing": "模型价格与覆盖",
       "requests": "请求日志与对话记录",
       "updates": "Self-update the proxx binary",
-      "device_login": "Temporary keys for other machines",
-      "passthrough_models": "决策密钥与嵌入提供商"
+      "device_login": "Temporary keys for other machines"
     },
     "common": {
       "refresh": "Refresh",

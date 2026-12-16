@@ -2513,8 +2513,7 @@
       "pricing": "Pricing",
       "requests": "Requests",
       "updates": "Updates",
-      "device_login": "Device login",
-      "passthrough_models": "Decision & embedding models"
+      "device_login": "Device login"
     },
     "nav_meta": {
       "spend": "Cost, tokens and requests",
@@ -2522,8 +2521,7 @@
       "pricing": "Per-model prices and overrides",
       "requests": "Request log transcripts",
       "updates": "Self-update the proxx binary",
-      "device_login": "Temporary keys for other machines",
-      "passthrough_models": "Decision keys and embedding providers"
+      "device_login": "Temporary keys for other machines"
     },
     "common": {
       "refresh": "Refresh",

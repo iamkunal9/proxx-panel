@@ -31,6 +31,7 @@ import {
   type ProvidersWorkbenchUiState,
 } from './uiState';
 import type { ProviderBrand, ProviderResource, ProviderSortBy, SortDir } from './types';
+import { PassthroughModelsPage } from '@/features/passthroughModels/PassthroughModelsPage'; // proxx
 import styles from './ProvidersWorkbenchPage.module.scss';
 
 type SheetMode = 'detail' | 'create' | 'edit';
@@ -474,6 +475,9 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
           />
         )}
       </div>
+
+      {/* proxx: decision-model keys and embedding providers */}
+      {!fixedBrand ? <PassthroughModelsPage embedded /> : null}
 
       {!fixedBrand ? (
         <ProviderSheet

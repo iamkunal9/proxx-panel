@@ -48,7 +48,12 @@ const VENDOR_ROUTES: Record<DecisionVendorId, string> = {
   openai: '/v1/decisions',
 };
 
-export function PassthroughModelsPage() {
+/**
+ * Decision-model keys and embedding providers. Rendered as a section at the bottom of the AI
+ * providers page (`embedded`), so every upstream key lives on one page; the old standalone route
+ * redirects there.
+ */
+export function PassthroughModelsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
   const connected = useAuthStore((state) => state.connectionStatus === 'connected');
   const apiBase = useAuthStore((state) => state.apiBase);
@@ -109,7 +114,8 @@ export function PassthroughModelsPage() {
     []
   );
 
-  useHeaderRefresh(load, connected);
+  // Embedded, the AI providers page owns the header refresh button.
+  useHeaderRefresh(load, connected && !embedded);
 
   const decisionsDirty = useMemo(
     () =>
@@ -204,25 +210,30 @@ export function PassthroughModelsPage() {
 
   const busy = loadState !== 'ready';
 
-  return (
-    <ProxxPage>
-      <ProxxPageHeader
-        icon={<IconVector />}
-        title={t('proxx.passthrough.title')}
-        description={t('proxx.passthrough.description')}
-        actions={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void load()}
-            aria-label={t('proxx.common.refresh')}
-            title={t('proxx.common.refresh')}
-          >
-            <IconRefreshCw size={14} />
-          </Button>
-        }
-      />
+  // A non-proxx backend has no such keys: the providers page just shows nothing extra.
+  if (embedded && loadState === 'unavailable') return null;
 
+  const header = (
+    <ProxxPageHeader
+      icon={<IconVector />}
+      title={t('proxx.passthrough.title')}
+      description={t('proxx.passthrough.description')}
+      actions={
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => void load()}
+          aria-label={t('proxx.common.refresh')}
+          title={t('proxx.common.refresh')}
+        >
+          <IconRefreshCw size={14} />
+        </Button>
+      }
+    />
+  );
+
+  const body = (
+    <>
       {loadState === 'unavailable' ? (
         <ProxxUnavailable feature={t('proxx.passthrough.feature')} />
       ) : null}
@@ -498,6 +509,22 @@ export function PassthroughModelsPage() {
           </ProxxPanel>
         </>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <section className={styles.embedded} aria-label={t('proxx.passthrough.title')}>
+        {header}
+        {body}
+      </section>
+    );
+  }
+
+  return (
+    <ProxxPage>
+      {header}
+      {body}
     </ProxxPage>
   );
 }
